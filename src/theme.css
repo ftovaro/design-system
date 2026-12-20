@@ -1,0 +1,129 @@
+/* @ftovaro/design-system: the shared look. Import it after Tailwind and Nuxt UI:
+
+     @import "tailwindcss";
+     @import "@nuxt/ui";
+     @import "@ftovaro/design-system/theme.css";
+
+   Nuxt UI is the component library; this file holds the tokens and the `ui` export of
+   the package (src/ui.ts) the component theme. */
+
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/* Tailwind scans this package's components and accent classes too. */
+@source "./";
+
+/* static: Nuxt UI reads every neutral step at runtime, so emit them even if unused here. */
+@theme static {
+  --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+
+  /* Neutral with a hint of indigo: surfaces read as deep ink in dark mode instead of
+     flat gray. Text steps checked: 500 on white 5.1:1, 400 on 950 7.6:1. */
+  --color-ink-50: oklch(0.985 0.004 275);
+  --color-ink-100: oklch(0.967 0.007 275);
+  --color-ink-200: oklch(0.925 0.012 275);
+  --color-ink-300: oklch(0.87 0.018 275);
+  --color-ink-400: oklch(0.71 0.026 275);
+  --color-ink-500: oklch(0.54 0.03 275);
+  --color-ink-600: oklch(0.45 0.032 275);
+  --color-ink-700: oklch(0.37 0.032 275);
+  --color-ink-800: oklch(0.28 0.03 275);
+  --color-ink-900: oklch(0.21 0.028 275);
+  --color-ink-950: oklch(0.155 0.025 275);
+
+}
+
+:root {
+  --ui-radius: 0.5rem;
+  /* Cards, menus and the sidebar use --ui-bg (white / ink-900); the page underneath
+     is a step further back, so cards lift off it. */
+  --app-canvas: var(--ui-color-neutral-50);
+
+  /* Chart series (dataviz reference palette, fixed order, validated on our surfaces:
+     light #ffffff, dark ink-900 #141725). Charts read these, never raw colors. */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  --chart-6: #008a17;
+  --chart-7: #6a4ce2;
+  --chart-8: #ec4647;
+  --chart-grid: var(--ui-color-neutral-200);
+  --chart-axis: var(--ui-color-neutral-500);
+
+  /* Nuxt UI uses step 500 in light mode, which is too pale for colored text (soft
+     buttons, badges, alerts) on light backgrounds; these steps reach 4.5:1. */
+  --ui-primary: var(--ui-color-primary-600);
+  --ui-secondary: var(--ui-color-secondary-700);
+  --ui-info: var(--ui-color-info-700);
+  --ui-success: var(--ui-color-success-700);
+  --ui-warning: var(--ui-color-warning-800);
+  --ui-error: var(--ui-color-error-700);
+
+  accent-color: var(--ui-primary);
+}
+
+.dark {
+  --app-canvas: var(--ui-color-neutral-950);
+
+  --ui-primary: var(--ui-color-primary-400);
+  --ui-secondary: var(--ui-color-secondary-400);
+  --ui-info: var(--ui-color-info-400);
+  --ui-success: var(--ui-color-success-400);
+  --ui-warning: var(--ui-color-warning-400);
+  --ui-error: var(--ui-color-error-400);
+
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
+  --chart-6: #0aac23;
+  --chart-7: #9887ef;
+  --chart-8: #eb6263;
+  --chart-grid: var(--ui-color-neutral-800);
+  --chart-axis: var(--ui-color-neutral-400);
+}
+
+body {
+  background-color: var(--app-canvas);
+  font-feature-settings: "ss01", "cv11";
+}
+
+/* Numbers that change in place shouldn't shift sideways. */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* uPlot charts (TimeChart.vue): legend in text tokens, markers carry the color. */
+.time-chart .u-legend {
+  margin-top: 0.5rem;
+  text-align: start;
+  font-size: 0.8125rem;
+  color: var(--ui-text-muted);
+}
+.time-chart .u-legend th {
+  font-weight: 500;
+  color: var(--ui-text);
+}
+.time-chart .u-legend td {
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text-highlighted);
+}
+.time-chart .u-legend .u-marker {
+  width: 0.75rem;
+  height: 0.25rem;
+  border-radius: 2px;
+}
+.time-chart .u-cursor-x,
+.time-chart .u-cursor-y {
+  border-color: var(--chart-axis);
+}
+
+/* Text over a stat tile's sparkline gets a halo in the card's color, so the line
+   behind it never cuts through the letters. */
+.stat-tile--spark :is(p, span) {
+  text-shadow: 0 0 2px var(--ui-bg), 0 0 6px var(--ui-bg), 0 0 10px var(--ui-bg);
+}
