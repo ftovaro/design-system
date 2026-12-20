@@ -4,16 +4,16 @@ The shared look of ftovaro's dashboards (the control center, Expenses Hub): desi
 
 ## What's in it
 
-- **`theme.css`**: Geist and Geist Mono (self-hosted); the **ink** neutral (OKLCH, a hint of indigo); semantic colors with light-mode steps darkened so colored text reaches 4.5:1; a page canvas one step behind the cards; chart series `--chart-1…8` (the dataviz reference palette, validated on white and on ink-900); uPlot legend styles; the halo for text over a stat tile's sparkline.
+- **`theme.css`**: Geist and Geist Mono (self-hosted); the **ink** neutral (OKLCH, a hint of indigo); semantic colors with light-mode steps darkened so colored text reaches 4.5:1; a page canvas one step behind the cards; chart series `--chart-1…8` (the dataviz reference palette, validated on white and on ink-900), which Nuxt UI's `UChart` uses too; uPlot legend styles; the halo for text over a stat tile's sparkline.
 - **`ui`** (`@ftovaro/design-system/ui`): Nuxt UI's app config: semantic colors (primary violet, secondary cyan, info sky, success emerald, warning amber, error rose, neutral ink) and the component theme (card, button, badge, dashboard panel, navigation menu).
-- **Components**: `StatTile` (headline number, hint, trend in words, optional sparkline behind the text, optional link), `Sparkline`, `TimeChart` (uPlot: 2 px lines, live legend as the hover readout; a `step` of a day or more switches it to dates), `ChartCard` (chart with a table view and a screen-reader summary), `AccentIcon`, `ThemeToggle`, `PagePanel` (dashboard panel with the page's `h1` and a `main` landmark).
-- **Composables**: `useTheme` (system / opposite-of-system toggle), `useAutoRefresh` (interval paused while the tab is hidden).
+- **Components**: `StatTile` (headline number or a `value` slot, hint, trend in words, optional sparkline behind the text, optional link), `Sparkline`, `TimeChart` (uPlot: 2 px lines, live legend as the hover readout; a `step` of a day or more switches it to dates), `ChartCard` (chart with a table view and a screen-reader summary), `AccentIcon`, `ThemeToggle`, `PagePanel` (dashboard panel with the page's `h1` and a `main` landmark).
+- **Composables**: `useTheme` (system / opposite-of-system toggle; an app can supply its own with `themeKey`), `useAutoRefresh` (interval paused while the tab is hidden).
 - **Helpers**: `accents` (identity colors as whole Tailwind classes), `format` (es-CO numbers, bytes, durations, times; formatter per unit), `types` (`TimeSeries`).
 
 ## Use it
 
 ```sh
-pnpm add github:ftovaro/design-system#v0.2.0
+pnpm add github:ftovaro/design-system#v0.3.0
 ```
 
 CSS entry:
@@ -26,7 +26,27 @@ CSS entry:
 
 **Vue + Vite**: `ui({ ui, icon: { clientBundle: { icons } } })` with `import { ui } from '@ftovaro/design-system/ui'` and `import { icons } from '@ftovaro/design-system/icons'` in `vite.config.ts` (the components' icons, embedded in the build), and add the no-flash script below to `index.html` right after `<meta name="color-scheme" content="light dark">`.
 
-**Nuxt**: `export default defineAppConfig({ ui })` in `app.config.ts`, `build.transpile: ['@ftovaro/design-system']` and `icon: { clientBundle: { icons } }` in `nuxt.config.ts` (the package ships `.vue` and `.ts` sources).
+**Nuxt**: `export default defineAppConfig({ ui })` in `app.config.ts`, `build.transpile: ['@ftovaro/design-system']` and `icon: { clientBundle: { icons } }` in `nuxt.config.ts` (the package ships `.vue` and `.ts` sources). Nuxt owns the color mode there, so give `ThemeToggle` a theme built on Nuxt's `useColorMode` instead of the no-flash script below:
+
+```ts
+// app/plugins/theme.client.ts
+import { themeKey } from '@ftovaro/design-system'
+
+export default defineNuxtPlugin(({ vueApp }) => {
+  const mode = useColorMode()
+  const isDark = computed(() => mode.value === 'dark')
+  vueApp.provide(themeKey, {
+    isDark,
+    followsSystem: computed(() => mode.preference === 'system'),
+    // The opposite of what shows; back to the system when that is what the system shows.
+    toggle: () => {
+      const target = isDark.value ? 'light' : 'dark'
+      const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      mode.preference = target === system ? 'system' : target
+    },
+  })
+})
+```
 
 Components and helpers:
 
