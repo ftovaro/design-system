@@ -51,6 +51,17 @@
   --chart-7: #6a4ce2;
   --chart-8: #ec4647;
   --chart-grid: var(--ui-color-neutral-200);
+
+  /* Nuxt UI's UChart reads --ui-chart-N: point them at the series above (unlayered, so
+     they win over Nuxt UI's theme layer in light and dark). */
+  --ui-chart-1: var(--chart-1);
+  --ui-chart-2: var(--chart-2);
+  --ui-chart-3: var(--chart-3);
+  --ui-chart-4: var(--chart-4);
+  --ui-chart-5: var(--chart-5);
+  --ui-chart-6: var(--chart-6);
+  --ui-chart-7: var(--chart-7);
+  --ui-chart-8: var(--chart-8);
   --chart-axis: var(--ui-color-neutral-500);
 
   /* Nuxt UI uses step 500 in light mode, which is too pale for colored text (soft

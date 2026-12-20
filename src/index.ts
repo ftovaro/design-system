@@ -10,7 +10,7 @@ export { default as ThemeToggle } from './components/ThemeToggle.vue'
 export { default as TimeChart } from './components/TimeChart.vue'
 
 export { useAutoRefresh } from './composables/useAutoRefresh'
-export { useTheme } from './composables/useTheme'
+export { useTheme, themeKey, type Theme } from './composables/useTheme'
 
 export * from './accents'
 export * from './format'

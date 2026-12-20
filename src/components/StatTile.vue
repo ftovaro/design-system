@@ -2,6 +2,7 @@
 import UCard from '@nuxt/ui/components/Card.vue'
 import UIcon from '@nuxt/ui/components/Icon.vue'
 import ULink from '@nuxt/ui/components/Link.vue'
+import type { LinkProps } from '@nuxt/ui'
 import type { Accent } from '../accents'
 import AccentIcon from './AccentIcon.vue'
 import Sparkline from './Sparkline.vue'
@@ -12,15 +13,19 @@ import Sparkline from './Sparkline.vue'
 // darker "toned" ink so it keeps 4.5:1. `trend` is text, never color alone: the icon and
 // the words carry the meaning, the color only reinforces it (700 steps on light and
 // 400 on dark, for 4.5:1 text contrast; the 500 semantic colors fall short as text).
+// The `value` slot replaces `value` for one that isn't a single string (an amount in two
+// currencies); it sits inside the headline line and inherits its size.
 defineProps<{
   label: string
-  value: string
+  value?: string
   unit?: string
   icon?: string
   accent?: Accent
   hint?: string
   // Makes the whole tile a link to this route (named by its label).
-  to?: string
+  to?: LinkProps['to']
+  // md: a smaller headline, for long values (amounts of money) in narrow tiles.
+  size?: 'md' | 'lg'
   trend?: { direction: 'up' | 'down' | 'flat', text: string, good?: boolean }
   spark?: {
     timestamps: number[]
@@ -44,8 +49,8 @@ defineProps<{
           <ULink v-if="to" :to="to" class="pointer-events-auto rounded-sm after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-primary hover:text-highlighted">{{ label }}</ULink>
           <template v-else>{{ label }}</template>
         </p>
-        <p class="text-3xl font-semibold tracking-tight text-highlighted tabular">
-          {{ value }}<span v-if="unit" class="ms-1 text-base font-medium" :class="spark ? 'text-toned' : 'text-muted'">{{ unit }}</span>
+        <p class="font-semibold tracking-tight text-highlighted tabular" :class="size === 'md' ? 'text-xl sm:text-2xl' : 'text-3xl'">
+          <slot name="value">{{ value }}</slot><span v-if="unit" class="ms-1 text-base font-medium" :class="spark ? 'text-toned' : 'text-muted'">{{ unit }}</span>
         </p>
       </div>
       <AccentIcon v-if="icon" :icon="icon" :accent="accent" />

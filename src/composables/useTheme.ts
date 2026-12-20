@@ -1,4 +1,4 @@
-import { computed, watchEffect, type Ref } from 'vue'
+import { computed, inject, watchEffect, type ComputedRef, type InjectionKey, type Ref } from 'vue'
 import { useDark, useStorage } from '@vueuse/core'
 
 // Light/dark switch with two visible states: following the system, and the opposite of
@@ -8,6 +8,17 @@ import { useDark, useStorage } from '@vueuse/core'
 // <meta name="color-scheme"> for native UI. The page's own inline script applies the
 // stored theme before first paint (see README).
 //
+// An app whose framework owns the color mode (Nuxt's useColorMode) supplies its own
+// theme with provideTheme (or app.provide(themeKey, ...)); then useTheme and ThemeToggle
+// use it and this file's VueUse state is never created.
+export interface Theme {
+  isDark: ComputedRef<boolean>
+  followsSystem: ComputedRef<boolean>
+  toggle: () => void
+}
+
+export const themeKey: InjectionKey<Theme> = Symbol('theme')
+
 // Created on first use, in the browser only, and shared by every caller.
 let state: { stored: Ref<'auto' | 'light' | 'dark'>, isDark: Ref<boolean> } | undefined
 
@@ -26,7 +37,9 @@ function shared() {
   return state
 }
 
-export function useTheme() {
+export function useTheme(): Theme {
+  const provided = inject(themeKey, null)
+  if (provided) return provided
   const { stored, isDark } = shared()
   return {
     isDark: computed(() => isDark.value),
