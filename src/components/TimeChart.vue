@@ -5,7 +5,7 @@ import uPlot from 'uplot'
 import 'uplot/dist/uPlot.min.css'
 import type { TimeSeries } from '../types'
 import { useTheme } from '../composables/useTheme'
-import { formatDateTime, formatDay, formatTime, formatterFor } from '../format'
+import { formatDate, formatDateTime, formatDay, formatFullDate, formatTime, formatterFor } from '../format'
 
 // A time series chart on uPlot: 2 px lines, one y axis, recessive grid, a crosshair
 // whose values show in the legend (the hover layer), colors from --chart-N.
@@ -22,6 +22,14 @@ const props = withDefaults(defineProps<{
 // Byte axes step in powers of two (256 MiB, 512 MiB, 1 GiB…) so ticks read as round
 // binary numbers instead of 954 MiB.
 const binaryIncrs = [0, 1, 2, 3, 4].flatMap(k => [1, 2, 4, 8, 16, 32, 64, 128, 256, 512].map(m => m * 1024 ** k))
+
+// Counts step in whole numbers: there is no half a session.
+const countIncrs = [0, 1, 2, 3, 4, 5, 6].flatMap(k => [1, 2, 5].map(m => m * 10 ** k))
+
+function yIncrs(unit: TimeSeries['unit']) {
+  if (unit === 'bytes' || unit === 'bytes_per_second') return binaryIncrs
+  return unit === 'count' ? countIncrs : undefined
+}
 
 const el = ref<HTMLDivElement>()
 const plot = shallowRef<uPlot>()
@@ -43,7 +51,8 @@ function build() {
   if (!el.value) return
   plot.value?.destroy()
   const fmt = formatterFor(props.chart.unit)
-  const long = props.chart.range === '7d'
+  const daily = props.chart.step >= 86400
+  const tick = daily ? formatDate : props.chart.range === '7d' ? formatDay : formatTime
   const axis = {
     stroke: cssVar('--chart-axis'),
     grid: { stroke: cssVar('--chart-grid'), width: 1 },
@@ -53,7 +62,8 @@ function build() {
   const opts: uPlot.Options = {
     width: el.value.clientWidth,
     height: props.height,
-    padding: [8, 4, 0, 0],
+    // Daily charts label their last point, right on the edge: leave it room.
+    padding: [8, daily ? 24 : 4, 0, 0],
     cursor: { drag: { x: false, y: false }, points: { size: 8, width: 2 } },
     legend: { live: true },
     scales: {
@@ -61,11 +71,11 @@ function build() {
       y: { range: (_u, _min, max) => [0, props.max ?? (max > 0 ? max * 1.15 : 1)] }
     },
     axes: [
-      { ...axis, values: (_u, splits) => splits.map(t => (long ? formatDay(t) : formatTime(t))) },
-      { ...axis, size: 72, incrs: props.chart.unit === 'percent' ? undefined : binaryIncrs, values: (_u, splits) => splits.map(v => fmt(v)) }
+      { ...axis, values: (_u, splits) => splits.map(tick) },
+      { ...axis, size: 72, incrs: yIncrs(props.chart.unit), values: (_u, splits) => splits.map(v => fmt(v)) }
     ],
     series: [
-      { label: 'Hora', value: (_u, t) => (t == null ? '' : formatDateTime(t)) },
+      { label: daily ? 'Día' : 'Hora', value: (_u, t) => (t == null ? '' : daily ? formatFullDate(t) : formatDateTime(t)) },
       ...props.chart.series.map((s, i) => {
         const stroke = color(props.slots?.[s.name] ?? i + 1)
         return {

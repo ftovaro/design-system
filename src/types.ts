@@ -6,7 +6,10 @@ export type Range = '1h' | '6h' | '24h' | '7d'
 
 export interface TimeSeries {
   unit: Unit
-  range: Range
+  // Live ranges, or the longer ones of daily data.
+  range: Range | '28d' | '90d'
+  // Seconds between points. A day or more means one value per day: charts then say
+  // dates, not times (timestamps at local midnight).
   step: number
   timestamps: number[]
   series: { name: string, values: (number | null)[] }[]

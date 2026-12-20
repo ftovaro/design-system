@@ -42,17 +42,20 @@ const rows = computed(() => {
   })
 })
 
+// A daily series has no "now": its last value is the last day's.
+const daily = computed(() => (props.chart?.step ?? 0) >= 86400)
+
 const summary = computed(() =>
-  rows.value.map(r => `${r.serie}: ahora ${r.actual}, máximo ${r.maximo}`).join('; ')
+  rows.value.map(r => `${r.serie}: ${daily.value ? 'último día' : 'ahora'} ${r.actual}, máximo ${r.maximo}`).join('; ')
 )
 
-const columns = [
+const columns = computed(() => [
   { accessorKey: 'serie', header: 'Serie' },
-  { accessorKey: 'actual', header: 'Ahora' },
+  { accessorKey: 'actual', header: daily.value ? 'Último día' : 'Ahora' },
   { accessorKey: 'minimo', header: 'Mínimo' },
   { accessorKey: 'promedio', header: 'Promedio' },
   { accessorKey: 'maximo', header: 'Máximo' }
-]
+])
 </script>
 
 <template>

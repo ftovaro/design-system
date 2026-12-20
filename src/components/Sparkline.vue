@@ -12,11 +12,13 @@ const props = withDefaults(defineProps<{
   timestamps: number[]
   values: (number | null)[]
   format: (v: number) => string
+  // How the hovered point says when it was: the time, unless the series is daily.
+  formatWhen?: (unix: number) => string
   accent?: Accent
   // Fixed bottom/top of the scale; by default it hugs the data.
   min?: number
   max?: number
-}>(), { accent: 'primary' })
+}>(), { accent: 'primary', formatWhen: formatTime })
 
 const el = ref<HTMLDivElement>()
 const { width, height } = useElementSize(el)
@@ -168,7 +170,7 @@ const badgeLeft = computed(() => {
       :class="[accentBadge[accent], below ? 'translate-y-0' : '-translate-y-full']"
       :style="{ left: `${badgeLeft}px`, top: `${below ? active.y + 10 : active.y - 10}px` }"
     >
-      {{ format(active.v) }} <span class="font-normal opacity-90">· {{ formatTime(active.t) }}</span>
+      {{ format(active.v) }} <span class="font-normal opacity-90">· {{ formatWhen(active.t) }}</span>
     </div>
   </div>
 </template>

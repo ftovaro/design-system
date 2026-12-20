@@ -26,6 +26,7 @@ defineProps<{
     timestamps: number[]
     values: (number | null)[]
     format: (v: number) => string
+    formatWhen?: (unix: number) => string
     min?: number
     max?: number
   }
