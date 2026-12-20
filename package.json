@@ -1,6 +1,6 @@
 {
   "name": "@ftovaro/design-system",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "The shared look of ftovaro's dashboards: tokens, Nuxt UI theme and components (Vue 3, Nuxt UI v4).",
   "license": "MIT",
   "type": "module",
@@ -11,10 +11,16 @@
   "exports": {
     ".": "./src/index.ts",
     "./theme.css": "./src/theme.css",
-    "./ui": "./src/ui.ts",
+    "./ui": {
+      "types": "./src/ui.d.ts",
+      "default": "./src/ui.js"
+    },
     "./components/*": "./src/components/*",
     "./format": "./src/format.ts",
-    "./icons": "./src/icons.ts"
+    "./icons": {
+      "types": "./src/icons.d.ts",
+      "default": "./src/icons.js"
+    }
   },
   "scripts": {
     "typecheck": "vue-tsc --noEmit"
