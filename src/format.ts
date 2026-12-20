@@ -58,6 +58,12 @@ const timeFmt = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-di
 const dayFmt = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric' })
 const fullFmt = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })
 
+const dateFmt = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' })
+const fullDateFmt = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' })
+
+// Whole days, for daily series: "14 dic" and "lun, 14 dic".
+export const formatDate = (unix: number) => dateFmt.format(unix * 1000).replace(' de ', ' ')
+export const formatFullDate = (unix: number) => fullDateFmt.format(unix * 1000).replace(' de ', ' ')
 export const formatTime = (unix: number) => timeFmt.format(unix * 1000)
 export const formatDay = (unix: number) => dayFmt.format(unix * 1000)
 export const formatDateTime = (unix: number) => fullFmt.format(unix * 1000)
