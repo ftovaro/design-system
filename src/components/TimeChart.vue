@@ -82,7 +82,8 @@ function build() {
           label: props.labels?.[s.name] ?? s.name,
           stroke,
           width: 2,
-          points: { show: false, fill: stroke },
+          // Daily data can have gaps: a lone day between two has no line to show it.
+          points: { show: daily, size: 5, fill: stroke },
           spanGaps: false,
           value: (_u: uPlot, v: number | null) => (v == null ? '—' : fmt(v))
         }
