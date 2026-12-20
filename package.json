@@ -1,6 +1,6 @@
 {
   "name": "@ftovaro/design-system",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "The shared look of ftovaro's dashboards: tokens, Nuxt UI theme and components (Vue 3, Nuxt UI v4).",
   "license": "MIT",
   "type": "module",
