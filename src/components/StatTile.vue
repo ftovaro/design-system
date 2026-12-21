@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import UCard from '@nuxt/ui/components/Card.vue'
 import UIcon from '@nuxt/ui/components/Icon.vue'
 import ULink from '@nuxt/ui/components/Link.vue'
@@ -15,7 +16,9 @@ import Sparkline from './Sparkline.vue'
 // 400 on dark, for 4.5:1 text contrast; the 500 semantic colors fall short as text).
 // The `value` slot replaces `value` for one that isn't a single string (an amount in two
 // currencies); it sits inside the headline line and inherits its size.
-defineProps<{
+// The tile lays itself out by its own width: under 17rem the icon only shares the label's
+// row and the value gets the whole width, so a long amount never runs into the icon.
+const props = defineProps<{
   label: string
   value?: string
   unit?: string
@@ -36,24 +39,28 @@ defineProps<{
     max?: number
   }
 }>()
+
+// Sized so hundreds of millions fit in half a phone's width, and a smaller step for more.
+const headline = computed(() => {
+  if (props.size !== 'md') return 'text-3xl'
+  return (props.value?.length ?? 0) > 13 ? 'text-[0.9375rem] @[13rem]:text-xl @[17rem]:text-2xl' : 'text-[1.0625rem] @[13rem]:text-xl @[17rem]:text-2xl'
+})
 </script>
 
 <template>
-  <UCard class="relative isolate" :class="[spark && 'stat-tile--spark', to && 'transition hover:ring-accented']">
+  <UCard class="@container relative isolate" :class="[spark && 'stat-tile--spark', to && 'transition hover:ring-accented']">
     <div v-if="spark" class="absolute inset-0 -z-10">
       <Sparkline v-bind="spark" :accent="accent" />
     </div>
-    <div class="flex items-start justify-between gap-3" :class="spark && 'pointer-events-none'">
-      <div class="min-w-0 space-y-1">
-        <p class="text-sm font-medium" :class="spark ? 'text-toned' : 'text-muted'">
-          <ULink v-if="to" :to="to" class="pointer-events-auto rounded-sm after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-primary hover:text-highlighted">{{ label }}</ULink>
-          <template v-else>{{ label }}</template>
-        </p>
-        <p class="font-semibold tracking-tight text-highlighted tabular" :class="size === 'md' ? 'text-xl sm:text-2xl' : 'text-3xl'">
-          <slot name="value">{{ value }}</slot><span v-if="unit" class="ms-1 text-base font-medium" :class="spark ? 'text-toned' : 'text-muted'">{{ unit }}</span>
-        </p>
-      </div>
-      <AccentIcon v-if="icon" :icon="icon" :accent="accent" />
+    <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1" :class="spark && 'pointer-events-none'">
+      <p class="self-center text-sm font-medium @[17rem]:self-start" :class="spark ? 'text-toned' : 'text-muted'">
+        <ULink v-if="to" :to="to" class="pointer-events-auto rounded-sm after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-primary hover:text-highlighted">{{ label }}</ULink>
+        <template v-else>{{ label }}</template>
+      </p>
+      <AccentIcon v-if="icon" :icon="icon" :accent="accent" class="@[17rem]:row-span-2" />
+      <p class="min-w-0 font-semibold tracking-tight text-highlighted tabular" :class="[icon ? 'col-span-2 @[17rem]:col-span-1 @[17rem]:col-start-1' : 'col-span-2', headline]">
+        <slot name="value">{{ value }}</slot><span v-if="unit" class="ms-1 text-base font-medium" :class="spark ? 'text-toned' : 'text-muted'">{{ unit }}</span>
+      </p>
     </div>
     <p v-if="hint" class="pointer-events-none mt-3 text-sm" :class="spark ? 'text-toned' : 'text-muted'">{{ hint }}</p>
     <p v-if="trend" class="pointer-events-none mt-1.5 flex items-center gap-1.5 text-sm font-medium"
