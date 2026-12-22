@@ -57,6 +57,11 @@ function hug(min: number, max: number): [number, number] {
   return [Math.floor(min - pad), Math.ceil(max + pad)]
 }
 
+function everyFew(u: uPlot, all: number[]): number[] {
+  const step = Math.max(1, Math.ceil((all.length * 44) / Math.max(u.width - 100, 44)))
+  return all.filter((_, i) => i % step === 0)
+}
+
 function build() {
   if (!el.value) return
   plot.value?.destroy()
@@ -73,8 +78,8 @@ function build() {
   const opts: uPlot.Options = {
     width: el.value.clientWidth,
     height: props.height,
-    // Daily charts label their last point, right on the edge: leave it room.
-    padding: [8, daily ? 24 : 4, 0, 0],
+    // Calendar charts label their last point, right on the edge: leave it room.
+    padding: [8, daily || props.chart.range === 'day' ? 24 : 4, 0, 0],
     cursor: { drag: { x: false, y: false }, points: { size: 8, width: 2 } },
     legend: { live: true },
     scales: {
@@ -82,7 +87,8 @@ function build() {
       y: { range: (_u, min, max) => props.fit ? hug(min, max) : [0, props.max ?? (max > 0 ? max * 1.15 : 1)] }
     },
     axes: [
-      { ...axis, values: (_u, splits) => splits.map(tick) },
+      // Months have no even step: one tick on each, or every few when it is narrow.
+      { ...axis, ...(monthly && { splits: u => everyFew(u, props.chart.timestamps) }), values: (_u, splits) => splits.map(tick) },
       { ...axis, size: 72, incrs: yIncrs(props.chart.unit), values: (_u, splits) => splits.map(v => fmt(v)) }
     ],
     series: [
@@ -93,8 +99,8 @@ function build() {
           label: props.labels?.[s.name] ?? s.name,
           stroke,
           width: 2,
-          // Daily data can have gaps: a lone day between two has no line to show it.
-          points: { show: daily, size: 5, fill: stroke },
+          // Calendar data can have gaps: a lone day between two has no line to show it.
+          points: { show: daily || props.chart.range === 'day', size: 5, fill: stroke },
           spanGaps: false,
           value: (_u: uPlot, v: number | null) => (v == null ? '—' : fmt(v))
         }
