@@ -3,6 +3,8 @@
 
 export { default as AccentIcon } from './components/AccentIcon.vue'
 export { default as ChartCard } from './components/ChartCard.vue'
+export { default as DayPicker } from './components/DayPicker.vue'
+export { default as LoadState } from './components/LoadState.vue'
 export { default as PagePanel } from './components/PagePanel.vue'
 export { default as Sparkline } from './components/Sparkline.vue'
 export { default as StatTile } from './components/StatTile.vue'
