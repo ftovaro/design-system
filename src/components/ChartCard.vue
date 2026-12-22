@@ -19,6 +19,7 @@ const props = defineProps<{
   slots?: Record<string, number>
   labels?: Record<string, string>
   max?: number
+  fit?: boolean
 }>()
 
 const asTable = ref(false)
@@ -42,16 +43,21 @@ const rows = computed(() => {
   })
 })
 
-// A daily series has no "now": its last value is the last day's.
-const daily = computed(() => (props.chart?.step ?? 0) >= 86400)
+// Only live ranges have a "now"; the others end in their last day, month or hour.
+const last = computed(() => {
+  const step = props.chart?.step ?? 0
+  if (step >= 28 * 86400) return 'Último mes'
+  if (step >= 86400) return 'Último día'
+  return props.chart?.range === 'day' ? 'Última hora' : 'Ahora'
+})
 
 const summary = computed(() =>
-  rows.value.map(r => `${r.serie}: ${daily.value ? 'último día' : 'ahora'} ${r.actual}, máximo ${r.maximo}`).join('; ')
+  rows.value.map(r => `${r.serie}: ${last.value.toLowerCase()} ${r.actual}, máximo ${r.maximo}`).join('; ')
 )
 
 const columns = computed(() => [
   { accessorKey: 'serie', header: 'Serie' },
-  { accessorKey: 'actual', header: daily.value ? 'Último día' : 'Ahora' },
+  { accessorKey: 'actual', header: last.value },
   { accessorKey: 'minimo', header: 'Mínimo' },
   { accessorKey: 'promedio', header: 'Promedio' },
   { accessorKey: 'maximo', header: 'Máximo' }
@@ -88,7 +94,7 @@ const columns = computed(() => [
         <UTable :data="rows" :columns="columns" class="tabular" />
       </div>
       <figure v-else :aria-describedby="summaryId" class="m-0">
-        <TimeChart :chart="chart" :slots="slots" :labels="labels" :max="max" />
+        <TimeChart :chart="chart" :slots="slots" :labels="labels" :max="max" :fit="fit" />
       </figure>
     </template>
   </UCard>

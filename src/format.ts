@@ -50,7 +50,7 @@ export function formatterFor(unit: Unit): (v: number) => string {
   if (unit === 'count') return (v: number) => formatNumber(v, 0)
   if (unit === 'per_minute') return (v: number) => `${formatNumber(v, v < 10 ? 1 : 0)}/min`
   if (unit === 'seconds') return formatSeconds
-  if (unit === 'celsius') return (v: number) => `${formatNumber(v, 0)} °C`
+  if (unit === 'celsius') return (v: number) => `${formatNumber(v, 1)} °C`
   return unit === 'percent' ? formatPercent : unit === 'bytes' ? formatBytes : formatRate
 }
 
@@ -64,6 +64,11 @@ const fullDateFmt = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'nu
 // Whole days, for daily series: "14 dic" and "lun, 14 dic".
 export const formatDate = (unix: number) => dateFmt.format(unix * 1000).replace(' de ', ' ')
 export const formatFullDate = (unix: number) => fullDateFmt.format(unix * 1000).replace(' de ', ' ')
+// Whole months, for monthly series: "dic" and "diciembre de 2026".
+const monthFmt = new Intl.DateTimeFormat(locale, { month: 'short' })
+const fullMonthFmt = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' })
+export const formatMonth = (unix: number) => monthFmt.format(unix * 1000)
+export const formatFullMonth = (unix: number) => fullMonthFmt.format(unix * 1000)
 export const formatTime = (unix: number) => timeFmt.format(unix * 1000)
 export const formatDay = (unix: number) => dayFmt.format(unix * 1000)
 export const formatDateTime = (unix: number) => fullFmt.format(unix * 1000)
