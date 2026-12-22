@@ -10,12 +10,10 @@ defineProps<{ id: string, title: string }>()
 <template>
   <UDashboardPanel :id="id">
     <template #header>
-      <UDashboardNavbar>
+      <!-- The navbar renders its title as the page's h1. -->
+      <UDashboardNavbar :title="title" :ui="{ title: 'block text-lg' }">
         <template #leading>
           <UDashboardSidebarCollapse />
-        </template>
-        <template #title>
-          <h1 class="truncate text-lg font-semibold text-highlighted">{{ title }}</h1>
         </template>
         <template #right>
           <slot name="actions" />
