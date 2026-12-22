@@ -8,7 +8,9 @@ defineProps<{ id: string, title: string }>()
 </script>
 
 <template>
-  <UDashboardPanel :id="id">
+  <!-- The scrolling body contains its absolute children: a screen-reader-only text far down
+       would otherwise stretch the app's fixed frame, and scrollIntoView would move it. -->
+  <UDashboardPanel :id="id" :ui="{ body: 'relative' }">
     <template #header>
       <!-- The navbar renders its title as the page's h1. -->
       <UDashboardNavbar :title="title" :ui="{ title: 'block text-lg' }">
